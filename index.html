@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grubbel</title>
+<meta name="description" content="Grubbel. Få ur dig tanken. Spara den. Fortsätt med dagen.">
+<meta name="theme-color" content="#ffffff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<main id="app">
+
+  <!-- Startsida -->
+  <section class="view" id="view-home" data-view="home">
+    <h1 class="wordmark">Grubbel</h1>
+    <nav class="stack">
+      <button class="big" id="go-speak">Tala</button>
+      <button class="big" id="go-write">Skriv</button>
+      <button class="big" id="go-history">Historik</button>
+    </nav>
+  </section>
+
+  <!-- Inspelning -->
+  <section class="view" id="view-record" data-view="record" hidden>
+    <div class="center">
+      <div class="listening" id="listening" aria-hidden="true"></div>
+      <p class="hint" id="record-hint">Lyssnar</p>
+    </div>
+    <div class="stack bottom">
+      <button class="big" id="stop-record">Stopp</button>
+      <button class="quiet" data-home>Avbryt</button>
+    </div>
+  </section>
+
+  <!-- Taligenkänning saknas -->
+  <section class="view" id="view-nospeech" data-view="nospeech" hidden>
+    <p class="hint block" id="nospeech-text">Taligenkänning är inte tillgänglig här.</p>
+    <div class="stack bottom">
+      <button class="big" id="nospeech-write">Skriv i stället</button>
+      <button class="quiet" data-home>Avbryt</button>
+    </div>
+  </section>
+
+  <!-- Granska transkribering -->
+  <section class="view" id="view-review" data-view="review" hidden>
+    <label class="sr-only" for="review-text">Orostanke</label>
+    <textarea id="review-text" maxlength="300" rows="6" spellcheck="true" autocapitalize="sentences"></textarea>
+    <p class="counter" id="review-counter">0 / 300</p>
+    <div class="stack bottom">
+      <button class="big" id="review-save">Spara</button>
+      <button class="quiet" id="review-again">Spela in igen</button>
+      <button class="quiet" data-home>Avbryt</button>
+    </div>
+  </section>
+
+  <!-- Skriv -->
+  <section class="view" id="view-write" data-view="write" hidden>
+    <label class="sr-only" for="write-text">Orostanke</label>
+    <textarea id="write-text" maxlength="300" rows="6" spellcheck="true" autocapitalize="sentences"></textarea>
+    <p class="counter" id="write-counter">0 / 300</p>
+    <div class="stack bottom">
+      <button class="big" id="write-save">Spara</button>
+      <button class="quiet" data-home>Avbryt</button>
+    </div>
+  </section>
+
+  <!-- Historik -->
+  <section class="view" id="view-history" data-view="history" hidden>
+    <div id="history-list" class="history"></div>
+
+    <div class="tools">
+      <button class="quiet" id="export">Exportera</button>
+
+      <div class="theme" role="group" aria-label="Färgläge">
+        <button class="chip" data-theme-choice="auto">Automatisk</button>
+        <button class="chip" data-theme-choice="light">Ljust</button>
+        <button class="chip" data-theme-choice="dark">Mörkt</button>
+      </div>
+      <button class="quiet small" id="use-location" hidden>Använd plats för soluppgång</button>
+      <p class="hint small" id="sun-note" hidden></p>
+
+      <button class="quiet small danger" id="clear-all">Radera all historik</button>
+      <button class="quiet" data-home>Tillbaka</button>
+    </div>
+  </section>
+
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+</body>
+</html>
