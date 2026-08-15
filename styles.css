@@ -41,6 +41,7 @@ body {
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 
 #app {
+  position: relative;
   max-width: 30rem;
   margin: 0 auto;
   padding: max(0.75rem, env(safe-area-inset-top)) 1.5rem
@@ -108,6 +109,20 @@ body {
 }
 
 /* Startsida */
+
+/* Kugghjulet sitter i skärmens övre högra hörn, med luft mot kanten. */
+#view-home .appbar {
+  min-height: 0;
+  margin-bottom: 0;
+}
+
+#view-home .appbar-slot.end {
+  position: absolute;
+  top: max(0.6rem, env(safe-area-inset-top));
+  right: max(0.6rem, env(safe-area-inset-right));
+}
+
+#view-home .appbar-slot.end .icon-btn { margin: 0; }
 
 .brand {
   flex: 1;

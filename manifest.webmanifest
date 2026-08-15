@@ -1,7 +1,7 @@
 {
   "name": "Grubbel",
   "short_name": "Grubbel",
-  "description": "Få ur dig tanken. Spara den. Fortsätt med dagen.",
+  "description": "Notera tanken. Fortsätt med dagen.",
   "start_url": ".",
   "scope": ".",
   "display": "standalone",

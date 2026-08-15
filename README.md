@@ -1,6 +1,6 @@
 # Grubbel
 
-Få ur dig tanken. Spara den. Fortsätt med dagen.
+Notera tanken. Fortsätt med dagen.
 
 En minimalistisk PWA för att snabbt registrera orostankar. Anonym, lokal, avskalad.
 Ingen inloggning, ingen molnsynk, ingen analys.

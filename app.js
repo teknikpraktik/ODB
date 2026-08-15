@@ -1,5 +1,5 @@
 /* Grubbel.
-   Få ur dig tanken. Spara den. Fortsätt med dagen. */
+   Notera tanken. Fortsätt med dagen. */
 
 (function () {
   'use strict';
