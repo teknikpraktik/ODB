@@ -15,79 +15,218 @@
 </head>
 <body>
 
+<!-- Ikoner, återanvänds med <use> -->
+<svg class="sprite" aria-hidden="true" focusable="false">
+  <symbol id="i-gear" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="3.25"/>
+    <path d="M19.5 12c0-.5-.05-.98-.14-1.45l2.02-1.5-2-3.46-2.35.93a7.6 7.6 0 0 0-2.5-1.45L14.2 2.6H9.8l-.33 2.47a7.6 7.6 0 0 0-2.5 1.45l-2.35-.93-2 3.46 2.02 1.5a7.7 7.7 0 0 0 0 2.9l-2.02 1.5 2 3.46 2.35-.93a7.6 7.6 0 0 0 2.5 1.45l.33 2.47h4.4l.33-2.47a7.6 7.6 0 0 0 2.5-1.45l2.35.93 2-3.46-2.02-1.5c.09-.47.14-.95.14-1.45Z"/>
+  </symbol>
+  <symbol id="i-back" viewBox="0 0 24 24">
+    <path d="M15 5 8 12l7 7"/>
+  </symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24">
+    <rect x="9" y="2.75" width="6" height="11.5" rx="3"/>
+    <path d="M5.5 11.5a6.5 6.5 0 0 0 13 0M12 18v3.25"/>
+  </symbol>
+  <symbol id="i-pen" viewBox="0 0 24 24">
+    <path d="M4 20h4l10.5-10.5a2.5 2.5 0 0 0-3.5-3.5L4.5 16.5 4 20Z"/>
+    <path d="M14.5 7 17 9.5"/>
+  </symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.75"/>
+    <path d="M12 7v5.25l3.25 2"/>
+  </symbol>
+  <symbol id="i-close" viewBox="0 0 24 24">
+    <path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/>
+  </symbol>
+</svg>
+
 <main id="app">
 
   <!-- Startsida -->
-  <section class="view" id="view-home" data-view="home">
-    <h1 class="wordmark">Grubbel</h1>
-    <nav class="stack">
-      <button class="big" id="go-speak">Tala</button>
-      <button class="big" id="go-write">Skriv</button>
-      <button class="big" id="go-history">Historik</button>
+  <section class="view" id="view-home" data-view="home" hidden>
+    <header class="appbar">
+      <span class="appbar-slot"></span>
+      <span class="appbar-slot end">
+        <button class="icon-btn" id="go-settings" aria-label="Inställningar">
+          <svg class="icon" aria-hidden="true"><use href="#i-gear"></use></svg>
+        </button>
+      </span>
+    </header>
+
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 100 100" role="img" aria-label="Grubbels logotyp">
+        <circle cx="50" cy="50" r="48" class="logo-ring"/>
+        <circle cx="50" cy="50" r="22" class="logo-dot"/>
+      </svg>
+      <h1 class="wordmark">Grubbel</h1>
+      <p class="tagline">Få ur dig tanken. Spara den.<br>Fortsätt med dagen.</p>
+    </div>
+
+    <nav class="stack bottom">
+      <button class="btn primary" id="go-speak">
+        <svg class="icon" aria-hidden="true"><use href="#i-mic"></use></svg>
+        <span>Tala</span>
+      </button>
+      <button class="btn secondary" id="go-write">
+        <svg class="icon" aria-hidden="true"><use href="#i-pen"></use></svg>
+        <span>Skriv</span>
+      </button>
+      <button class="btn ghost" data-go="history">
+        <svg class="icon" aria-hidden="true"><use href="#i-clock"></use></svg>
+        <span>Historik</span>
+      </button>
     </nav>
   </section>
 
   <!-- Inspelning -->
   <section class="view" id="view-record" data-view="record" hidden>
+    <header class="appbar">
+      <span class="appbar-slot"></span>
+      <h1 class="appbar-title">Tala</h1>
+      <span class="appbar-slot end"></span>
+    </header>
+
     <div class="center">
       <div class="listening" id="listening" aria-hidden="true"></div>
       <p class="hint" id="record-hint">Lyssnar</p>
     </div>
+
     <div class="stack bottom">
-      <button class="big" id="stop-record">Stopp</button>
-      <button class="quiet" data-home>Avbryt</button>
+      <button class="btn primary" id="stop-record">Stopp</button>
+      <button class="btn ghost" data-go="home">Avbryt</button>
     </div>
   </section>
 
   <!-- Taligenkänning saknas -->
   <section class="view" id="view-nospeech" data-view="nospeech" hidden>
-    <p class="hint block" id="nospeech-text">Taligenkänning är inte tillgänglig här.</p>
+    <header class="appbar">
+      <span class="appbar-slot">
+        <button class="icon-btn" data-go="home" aria-label="Tillbaka">
+          <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+        </button>
+      </span>
+      <h1 class="appbar-title">Tala</h1>
+      <span class="appbar-slot end"></span>
+    </header>
+
+    <div class="center">
+      <p class="notice" id="nospeech-text">Taligenkänning är inte tillgänglig här.</p>
+    </div>
+
     <div class="stack bottom">
-      <button class="big" id="nospeech-write">Skriv i stället</button>
-      <button class="quiet" data-home>Avbryt</button>
+      <button class="btn primary" id="nospeech-write">Skriv i stället</button>
+      <button class="btn ghost" data-go="home">Avbryt</button>
     </div>
   </section>
 
   <!-- Granska transkribering -->
   <section class="view" id="view-review" data-view="review" hidden>
-    <label class="sr-only" for="review-text">Orostanke</label>
-    <textarea id="review-text" maxlength="300" rows="6" spellcheck="true" autocapitalize="sentences"></textarea>
-    <p class="counter" id="review-counter">0 / 300</p>
+    <header class="appbar">
+      <span class="appbar-slot">
+        <button class="icon-btn" data-go="home" aria-label="Tillbaka">
+          <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+        </button>
+      </span>
+      <h1 class="appbar-title">Granska</h1>
+      <span class="appbar-slot end"></span>
+    </header>
+
+    <div class="field">
+      <label class="sr-only" for="review-text">Orostanke</label>
+      <textarea id="review-text" maxlength="300" rows="6" spellcheck="true" autocapitalize="sentences"></textarea>
+      <p class="counter" id="review-counter">0 / 300</p>
+    </div>
+
     <div class="stack bottom">
-      <button class="big" id="review-save">Spara</button>
-      <button class="quiet" id="review-again">Spela in igen</button>
-      <button class="quiet" data-home>Avbryt</button>
+      <button class="btn primary" id="review-save">Spara</button>
+      <button class="btn ghost" id="review-again">Spela in igen</button>
+      <button class="btn ghost" data-go="home">Avbryt</button>
     </div>
   </section>
 
   <!-- Skriv -->
   <section class="view" id="view-write" data-view="write" hidden>
-    <label class="sr-only" for="write-text">Orostanke</label>
-    <textarea id="write-text" maxlength="300" rows="6" spellcheck="true" autocapitalize="sentences"></textarea>
-    <p class="counter" id="write-counter">0 / 300</p>
+    <header class="appbar">
+      <span class="appbar-slot">
+        <button class="icon-btn" data-go="home" aria-label="Tillbaka">
+          <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+        </button>
+      </span>
+      <h1 class="appbar-title">Skriv</h1>
+      <span class="appbar-slot end"></span>
+    </header>
+
+    <div class="field">
+      <label class="sr-only" for="write-text">Orostanke</label>
+      <textarea id="write-text" maxlength="300" rows="6" spellcheck="true" autocapitalize="sentences"
+        placeholder="Vad grubblar du på?"></textarea>
+      <p class="counter" id="write-counter">0 / 300</p>
+    </div>
+
     <div class="stack bottom">
-      <button class="big" id="write-save">Spara</button>
-      <button class="quiet" data-home>Avbryt</button>
+      <button class="btn primary" id="write-save">Spara</button>
+      <button class="btn ghost" data-go="home">Avbryt</button>
     </div>
   </section>
 
   <!-- Historik -->
   <section class="view" id="view-history" data-view="history" hidden>
+    <header class="appbar">
+      <span class="appbar-slot">
+        <button class="icon-btn" data-go="home" aria-label="Tillbaka">
+          <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+        </button>
+      </span>
+      <h1 class="appbar-title">Historik</h1>
+      <span class="appbar-slot end"></span>
+    </header>
+
     <div id="history-list" class="history"></div>
 
-    <div class="tools">
-      <button class="quiet" id="export">Exportera</button>
+    <div class="stack bottom" id="history-tools">
+      <button class="btn secondary" id="export">Exportera</button>
+      <button class="btn ghost danger" id="clear-all">Radera all historik</button>
+    </div>
+  </section>
 
-      <div class="theme" role="group" aria-label="Färgläge">
-        <button class="chip" data-theme-choice="auto">Automatisk</button>
-        <button class="chip" data-theme-choice="light">Ljust</button>
-        <button class="chip" data-theme-choice="dark">Mörkt</button>
-      </div>
-      <button class="quiet small" id="use-location" hidden>Använd plats för soluppgång</button>
-      <p class="hint small" id="sun-note" hidden></p>
+  <!-- Inställningar -->
+  <section class="view" id="view-settings" data-view="settings" hidden>
+    <header class="appbar">
+      <span class="appbar-slot">
+        <button class="icon-btn" data-go="home" aria-label="Tillbaka">
+          <svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>
+        </button>
+      </span>
+      <h1 class="appbar-title">Inställningar</h1>
+      <span class="appbar-slot end"></span>
+    </header>
 
-      <button class="quiet small danger" id="clear-all">Radera all historik</button>
-      <button class="quiet" data-home>Tillbaka</button>
+    <div class="settings">
+      <section class="group" aria-labelledby="settings-theme">
+        <h2 class="group-title" id="settings-theme">Färgläge</h2>
+        <div class="segmented" role="group" aria-labelledby="settings-theme">
+          <button class="seg" data-theme-choice="auto">Automatiskt</button>
+          <button class="seg" data-theme-choice="light">Ljust</button>
+          <button class="seg" data-theme-choice="dark">Mörkt</button>
+        </div>
+        <p class="group-note">Automatiskt följer enhetens inställning.</p>
+      </section>
+
+      <section class="group" aria-labelledby="settings-about">
+        <h2 class="group-title" id="settings-about">Om Grubbel</h2>
+        <div class="rows">
+          <div class="row-item">
+            <span>Sparade noteringar</span>
+            <span class="value" id="settings-count">0</span>
+          </div>
+          <div class="row-item">
+            <span>Lagring</span>
+            <span class="value">Endast på enheten</span>
+          </div>
+        </div>
+        <p class="group-note">Inget lämnar enheten. Ingen inloggning, ingen synk, ingen analys.</p>
+      </section>
     </div>
   </section>
 

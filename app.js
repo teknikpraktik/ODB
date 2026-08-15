@@ -7,7 +7,6 @@
   var MAX = 300;
   var STORE_KEY = 'grubbel.entries.v1';
   var THEME_KEY = 'grubbel.theme';
-  var GEO_KEY = 'grubbel.geo';
 
   var MONTHS = ['januari', 'februari', 'mars', 'april', 'maj', 'juni',
     'juli', 'augusti', 'september', 'oktober', 'november', 'december'];
@@ -16,12 +15,12 @@
 
   /* ---------- Lagring ---------- */
 
-  /* Namnbyte från ODB: flytta över gamla nycklar en gång. */
+  /* Namnbyte från ODB: flytta över gamla nycklar en gång.
+     grubbel.geo och odb.geo hörde till soluppgångsläget och städas bort. */
   (function migrate() {
     var pairs = [
       ['odb.entries.v1', STORE_KEY],
-      ['odb.theme', THEME_KEY],
-      ['odb.geo', GEO_KEY]
+      ['odb.theme', THEME_KEY]
     ];
     try {
       pairs.forEach(function (p) {
@@ -30,6 +29,8 @@
         if (localStorage.getItem(p[1]) === null) localStorage.setItem(p[1], old);
         localStorage.removeItem(p[0]);
       });
+      localStorage.removeItem('odb.geo');
+      localStorage.removeItem('grubbel.geo');
     } catch (e) { /* privat läge eller fullt utrymme */ }
   }());
 
@@ -90,6 +91,18 @@
     return ok ? now : null;
   }
 
+  /* ---------- Ikoner ---------- */
+
+  function icon(name) {
+    var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('class', 'icon');
+    svg.setAttribute('aria-hidden', 'true');
+    var use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#' + name);
+    svg.appendChild(use);
+    return svg;
+  }
+
   /* ---------- Vyer ---------- */
 
   var views = {};
@@ -104,14 +117,17 @@
     current = name;
     if (name !== 'record') stopRecognition();
     if (name === 'history') renderHistory();
+    if (name === 'settings') renderSettings();
     window.scrollTo(0, 0);
   }
 
   function goHome() { show('home'); }
 
-  Array.prototype.forEach.call(document.querySelectorAll('[data-home]'), function (b) {
-    b.addEventListener('click', goHome);
+  Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (b) {
+    b.addEventListener('click', function () { show(b.dataset.go); });
   });
+
+  $('go-settings').addEventListener('click', function () { show('settings'); });
 
   /* ---------- Teckenräknare ---------- */
 
@@ -134,24 +150,26 @@
 
   var toast = $('toast');
 
+  function flash(text, ms) {
+    toast.textContent = text;
+    toast.hidden = false;
+    setTimeout(function () { toast.hidden = true; }, ms);
+  }
+
   function saveAndReturn(text, method) {
     text = text.trim().slice(0, MAX);
     if (!text) return;
     var when = addEntry(text, method);
     if (!when) {
-      toast.textContent = 'Kunde inte spara';
-      toast.hidden = false;
-      setTimeout(function () { toast.hidden = true; }, 1600);
+      flash('Kunde inte spara', 1600);
       return;
     }
     writeArea.value = '';
     reviewArea.value = '';
     updateWriteCount();
     updateReviewCount();
-    toast.textContent = 'Sparad ' + timeOf(when);
-    toast.hidden = false;
     goHome();
-    setTimeout(function () { toast.hidden = true; }, 1200);
+    flash('Sparad ' + timeOf(when), 1200);
   }
 
   /* ---------- Start ---------- */
@@ -160,8 +178,6 @@
     show('write');
     writeArea.focus();
   });
-
-  $('go-history').addEventListener('click', function () { show('history'); });
 
   $('write-save').addEventListener('click', function () {
     saveAndReturn(writeArea.value, 'text');
@@ -283,6 +299,7 @@
   /* ---------- Historik ---------- */
 
   var historyList = $('history-list');
+  var historyTools = $('history-tools');
 
   function grouped() {
     var list = load().map(function (e) {
@@ -309,6 +326,8 @@
   function renderHistory() {
     historyList.textContent = '';
     var days = grouped();
+
+    historyTools.hidden = !days.length;
 
     if (!days.length) {
       var empty = document.createElement('p');
@@ -349,7 +368,8 @@
 
     var removeBtn = document.createElement('button');
     removeBtn.className = 'remove';
-    removeBtn.textContent = 'Ta bort';
+    removeBtn.setAttribute('aria-label', 'Ta bort noteringen');
+    removeBtn.appendChild(icon('i-close'));
     wrap.appendChild(removeBtn);
 
     removeBtn.addEventListener('click', function () {
@@ -374,7 +394,7 @@
     row.className = 'row';
 
     var cancel = document.createElement('button');
-    cancel.textContent = 'Avbryt';
+    cancel.textContent = 'Behåll';
     cancel.addEventListener('click', function () {
       box.remove();
       onCancel();
@@ -400,21 +420,27 @@
 
   /* Radera all lokal data */
   var clearAll = $('clear-all');
+  var clearTimer = null;
+
+  function resetClearAll() {
+    clearTimer = null;
+    clearAll.dataset.armed = '0';
+    clearAll.textContent = 'Radera all historik';
+  }
+
   clearAll.addEventListener('click', function () {
     if (clearAll.dataset.armed === '1') {
+      if (clearTimer) clearTimeout(clearTimer);
       save([]);
-      clearAll.dataset.armed = '0';
-      clearAll.textContent = 'Radera all historik';
+      resetClearAll();
       renderHistory();
+      flash('Historiken är raderad', 1200);
       return;
     }
     clearAll.dataset.armed = '1';
-    clearAll.textContent = 'Radera allt? Tryck igen för att bekräfta';
-    setTimeout(function () {
-      if (clearAll.dataset.armed === '1') {
-        clearAll.dataset.armed = '0';
-        clearAll.textContent = 'Radera all historik';
-      }
+    clearAll.textContent = 'Tryck igen för att radera allt';
+    clearTimer = setTimeout(function () {
+      if (clearAll.dataset.armed === '1') resetClearAll();
     }, 5000);
   });
 
@@ -465,39 +491,23 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
   }
 
-  /* ---------- Ljust och mörkt läge ---------- */
+  /* ---------- Inställningar ---------- */
 
   var mediaDark = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') : null;
-  var sunNote = $('sun-note');
-  var useLocation = $('use-location');
 
   function themeMode() {
-    var m = localStorage.getItem(THEME_KEY);
-    return (m === 'light' || m === 'dark' || m === 'auto') ? m : 'auto';
-  }
-
-  function geo() {
     try {
-      var raw = localStorage.getItem(GEO_KEY);
-      if (!raw) return null;
-      var g = JSON.parse(raw);
-      return (typeof g.lat === 'number' && typeof g.lng === 'number') ? g : null;
+      var m = localStorage.getItem(THEME_KEY);
+      return (m === 'light' || m === 'dark' || m === 'auto') ? m : 'auto';
     } catch (e) {
-      return null;
+      return 'auto';
     }
   }
 
   function applyTheme() {
     var mode = themeMode();
-    var dark;
-
-    if (mode === 'light') dark = false;
-    else if (mode === 'dark') dark = true;
-    else {
-      var g = geo();
-      var bySun = g ? isDarkBySun(new Date(), g.lat, g.lng) : null;
-      dark = bySun !== null ? bySun : !!(mediaDark && mediaDark.matches);
-    }
+    var dark = mode === 'dark' ||
+      (mode === 'auto' && !!(mediaDark && mediaDark.matches));
 
     document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
     var meta = document.querySelector('meta[name="theme-color"]');
@@ -506,104 +516,26 @@
     Array.prototype.forEach.call(document.querySelectorAll('[data-theme-choice]'), function (b) {
       b.setAttribute('aria-pressed', b.dataset.themeChoice === mode ? 'true' : 'false');
     });
-
-    var auto = mode === 'auto';
-    var g2 = geo();
-    useLocation.hidden = !auto || !!g2 || !navigator.geolocation;
-    sunNote.hidden = !auto || !g2;
-    if (auto && g2) {
-      var t = sunTimes(new Date(), g2.lat, g2.lng);
-      sunNote.textContent = (t && t.sunrise)
-        ? 'Ljust ' + timeOf(t.sunrise) + ', mörkt ' + timeOf(t.sunset)
-        : 'Följer soluppgång och solnedgång';
-    }
   }
 
   Array.prototype.forEach.call(document.querySelectorAll('[data-theme-choice]'), function (b) {
     b.addEventListener('click', function () {
-      localStorage.setItem(THEME_KEY, b.dataset.themeChoice);
+      try {
+        localStorage.setItem(THEME_KEY, b.dataset.themeChoice);
+      } catch (e) { /* privat läge */ }
       applyTheme();
     });
   });
 
-  useLocation.addEventListener('click', function () {
-    if (!navigator.geolocation) return;
-    useLocation.textContent = 'Hämtar plats …';
-    navigator.geolocation.getCurrentPosition(function (pos) {
-      localStorage.setItem(GEO_KEY, JSON.stringify({
-        lat: pos.coords.latitude,
-        lng: pos.coords.longitude
-      }));
-      useLocation.textContent = 'Använd plats för soluppgång';
-      applyTheme();
-    }, function () {
-      useLocation.textContent = 'Platsen kunde inte hämtas';
-      setTimeout(function () {
-        useLocation.textContent = 'Använd plats för soluppgång';
-      }, 2500);
-    }, { maximumAge: 6 * 3600 * 1000, timeout: 10000 });
-  });
+  function renderSettings() {
+    $('settings-count').textContent = String(load().length);
+    applyTheme();
+  }
 
   if (mediaDark) {
     var onChange = function () { if (themeMode() === 'auto') applyTheme(); };
     if (mediaDark.addEventListener) mediaDark.addEventListener('change', onChange);
     else if (mediaDark.addListener) mediaDark.addListener(onChange);
-  }
-
-  /* Kontrollera solens läge en gång i minuten. */
-  setInterval(function () { if (themeMode() === 'auto' && geo()) applyTheme(); }, 60000);
-  document.addEventListener('visibilitychange', function () {
-    if (!document.hidden) applyTheme();
-  });
-
-  /* Soluppgång och solnedgång (NOAA-approximation, beräknas lokalt). */
-  var rad = Math.PI / 180;
-  var dayMs = 86400000;
-  var J1970 = 2440588;
-  var J2000 = 2451545;
-  var obliquity = rad * 23.4397;
-
-  function toDays(date) { return date.valueOf() / dayMs - 0.5 + J1970 - J2000; }
-  function fromJulian(j) { return new Date((j + 0.5 - J1970) * dayMs); }
-  function meanAnomaly(d) { return rad * (357.5291 + 0.98560028 * d); }
-
-  function eclipticLongitude(M) {
-    var C = rad * (1.9148 * Math.sin(M) + 0.02 * Math.sin(2 * M) + 0.0003 * Math.sin(3 * M));
-    return M + C + rad * 102.9372 + Math.PI;
-  }
-
-  function transitJ(ds, M, L) {
-    return J2000 + ds + 0.0053 * Math.sin(M) - 0.0069 * Math.sin(2 * L);
-  }
-
-  function sunTimes(date, lat, lng) {
-    var lw = rad * -lng;
-    var phi = rad * lat;
-    var d = toDays(date);
-    var n = Math.round(d - 0.0009 - lw / (2 * Math.PI));
-    var ds = 0.0009 + lw / (2 * Math.PI) + n;
-    var M = meanAnomaly(ds);
-    var L = eclipticLongitude(M);
-    var dec = Math.asin(Math.sin(obliquity) * Math.sin(L));
-    var Jnoon = transitJ(ds, M, L);
-
-    var cosH = (Math.sin(rad * -0.833) - Math.sin(phi) * Math.sin(dec)) /
-      (Math.cos(phi) * Math.cos(dec));
-
-    if (cosH > 1) return { polar: 'night' };   /* solen går aldrig upp */
-    if (cosH < -1) return { polar: 'day' };    /* solen går aldrig ner */
-
-    var w = Math.acos(cosH);
-    var Jset = transitJ(0.0009 + (w + lw) / (2 * Math.PI) + n, M, L);
-    return { sunrise: fromJulian(Jnoon - (Jset - Jnoon)), sunset: fromJulian(Jset) };
-  }
-
-  function isDarkBySun(now, lat, lng) {
-    var t = sunTimes(now, lat, lng);
-    if (!t) return null;
-    if (t.polar === 'night') return true;
-    if (t.polar === 'day') return false;
-    return now < t.sunrise || now >= t.sunset;
   }
 
   /* ---------- Uppstart ---------- */

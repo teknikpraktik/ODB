@@ -1,6 +1,6 @@
 /* Grubbel — appskalet cachas så att allt utom taligenkänning fungerar offline. */
 
-var CACHE = 'grubbel-v1';
+var CACHE = 'grubbel-v2';
 
 var SHELL = [
   './',

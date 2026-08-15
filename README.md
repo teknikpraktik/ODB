@@ -22,7 +22,7 @@ registreras inte och taligenkänningen blockeras.
 
 | Fil | Innehåll |
 | --- | --- |
-| `index.html` | Alla vyer: start, inspelning, granskning, skriv, historik |
+| `index.html` | Alla vyer: start, inspelning, granskning, skriv, historik, inställningar |
 | `app.js` | All logik: lagring, vyer, tal, historik, export, färgläge |
 | `styles.css` | Svart och vitt, två teman via `data-theme` på `<html>` |
 | `sw.js` | Cachar appskalet så allt utom taligenkänning fungerar offline |
@@ -43,11 +43,11 @@ registreras inte och taligenkänningen blockeras.
 }
 ```
 
-Övriga nycklar: `grubbel.theme` (`auto` | `light` | `dark`) och `grubbel.geo`
-(sparad latitud/longitud för soluppgångsberäkningen).
+Övrig nyckel: `grubbel.theme` (`auto` | `light` | `dark`).
 
 Appen hette tidigare ODB. Vid första starten efter namnbytet flyttas eventuella
-gamla `odb.*`-nycklar över till `grubbel.*` och tas bort.
+gamla `odb.*`-nycklar över till `grubbel.*` och tas bort. Nyckeln `grubbel.geo`
+hörde till det borttagna soluppgångsläget och städas bort vid start.
 
 Inget lämnar enheten. Taligenkänningen är undantaget: Chrome skickar ljudet till
 Googles taltjänst, vilket är en egenskap hos webbläsarens `SpeechRecognition`.
@@ -59,13 +59,15 @@ Använder webbläsarens `SpeechRecognition` (`sv-SE`). Stöds i Chrome, Edge och
 Safari; saknas i Firefox. Utan stöd, utan mikrofontillstånd eller utan nät visas
 ett kort meddelande med vägen vidare till **Skriv**.
 
-## Färgläge
+## Inställningar
 
-Standardläget är **Automatisk**. Utan sparad position följer det systemets
-`prefers-color-scheme`. Väljer användaren **Använd plats för soluppgång** (i
-historikvyn) beräknas soluppgång och solnedgång lokalt med en NOAA-approximation
-och används i stället. Positionen lämnar aldrig enheten. Manuellt val av
-**Ljust** eller **Mörkt** gäller tills det ändras.
+Kugghjulet uppe till höger på startsidan öppnar inställningarna. Där väljs
+färgläge: **Automatiskt** (följer systemets `prefers-color-scheme`), **Ljust**
+eller **Mörkt**. Valet gäller tills det ändras. Samma vy visar antalet sparade
+noteringar och att allt ligger kvar på enheten.
+
+Historikvyn innehåller bara noteringarna, en borttagning per notering och längst
+ner **Exportera** och **Radera all historik**.
 
 ## Utanför MVP
 
